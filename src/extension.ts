@@ -65,33 +65,52 @@ async function getGitDiff(folderPath: string): Promise<string> {
 async function generateCommitMessage(diff: string): Promise<string> {
   const apiKey = "AIzaSyB9u03cFZ-uoqaWJsSI5TDG8O0J89mkC94";
 
-  const prompt = `Generate a short, clear, and conventional commit message based on these changes. Follow conventional commit format (feat:, fix:, docs:, etc.). Keep it under 50 characters if possible:\n\n${diff}`;
+  const prompt = `Based on these git changes, write a single line commit message using conventional commits format (like "feat: add new feature" or "fix: resolve bug"). Be concise:\n\n${diff}`;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
-          },
-        ],
-      }),
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: prompt,
+                },
+              ],
+            },
+          ],
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("API Error:", response.status, errorText);
+      throw new Error(`API request failed: ${response.status} - ${errorText}`);
     }
-  );
 
-  const data = (await response.json()) as any;
-  return (
-    data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Update files"
-  );
+    const data = (await response.json()) as any;
+    console.log("API Response:", JSON.stringify(data, null, 2));
+
+    const generatedText =
+      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+    if (!generatedText) {
+      console.error("No text generated from API response:", data);
+      return "Update files";
+    }
+
+    return generatedText;
+  } catch (error) {
+    console.error("Error generating commit message:", error);
+    throw error;
+  }
 }
 
 export function deactivate() {}
