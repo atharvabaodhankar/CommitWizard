@@ -32,8 +32,11 @@ export function activate(context: vscode.ExtensionContext) {
             const commitMessage = await generateCommitMessage(diff);
 
             // 3. Insert into Source Control input box
-            const scm = vscode.scm;
-            if (scm.inputBox) scm.inputBox.value = commitMessage;
+            const gitExtension = vscode.extensions.getExtension('vscode.git')?.exports;
+            const git = gitExtension?.getAPI(1);
+            if (git && git.repositories.length > 0) {
+              git.repositories[0].inputBox.value = commitMessage;
+            }
 
             vscode.window.showInformationMessage(
               "✅ Commit message generated!"
@@ -51,7 +54,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 async function getGitDiff(folderPath: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    exec("git diff --staged", { cwd: folderPath }, (err, stdout, stderr) => {
+    exec("git diff --staged", { cwd: folderPath }, (err, stdout) => {
       if (err) reject(err);
       else resolve(stdout.trim());
     });
@@ -59,25 +62,26 @@ async function getGitDiff(folderPath: string): Promise<string> {
 }
 
 async function generateCommitMessage(diff: string): Promise<string> {
-  const apiKey = process.env.OPENAI_API_KEY; // or Gemini key later
-  if (!apiKey) throw new Error("API key not found in environment variables.");
+  const apiKey = "AIzaSyB9u03cFZ-uoqaWJsSI5TDG8O0J89mkC94";
 
-  const prompt = `Generate a short, clear, and conventional commit message based on these changes:\n\n${diff}`;
+  const prompt = `Generate a short, clear, and conventional commit message based on these changes. Follow conventional commit format (feat:, fix:, docs:, etc.). Keep it under 50 characters if possible:\n\n${diff}`;
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
+      contents: [{
+        parts: [{
+          text: prompt
+        }]
+      }]
     }),
   });
 
   const data = (await response.json()) as any;
-  return data.choices?.[0]?.message?.content?.trim() || "Update files";
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Update files";
 }
 
 export function deactivate() {}
