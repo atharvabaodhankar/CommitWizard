@@ -32,7 +32,8 @@ export function activate(context: vscode.ExtensionContext) {
             const commitMessage = await generateCommitMessage(diff);
 
             // 3. Insert into Source Control input box
-            const gitExtension = vscode.extensions.getExtension('vscode.git')?.exports;
+            const gitExtension =
+              vscode.extensions.getExtension("vscode.git")?.exports;
             const git = gitExtension?.getAPI(1);
             if (git && git.repositories.length > 0) {
               git.repositories[0].inputBox.value = commitMessage;
@@ -66,22 +67,31 @@ async function generateCommitMessage(diff: string): Promise<string> {
 
   const prompt = `Generate a short, clear, and conventional commit message based on these changes. Follow conventional commit format (feat:, fix:, docs:, etc.). Keep it under 50 characters if possible:\n\n${diff}`;
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      contents: [{
-        parts: [{
-          text: prompt
-        }]
-      }]
-    }),
-  });
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      }),
+    }
+  );
 
   const data = (await response.json()) as any;
-  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Update files";
+  return (
+    data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Update files"
+  );
 }
 
 export function deactivate() {}
