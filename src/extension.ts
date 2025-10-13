@@ -21,17 +21,17 @@ export function activate(context: vscode.ExtensionContext) {
         },
         async () => {
           try {
-            // 1. Get staged changes
+       
             const diff = await getGitDiff(folderPath);
             if (!diff) {
               vscode.window.showErrorMessage("No staged changes found!");
               return;
             }
 
-            // 2. Send diff to AI API
+        
             const commitMessage = await generateCommitMessage(diff);
 
-            // 3. Insert into Source Control input box
+          
             const gitExtension =
               vscode.extensions.getExtension("vscode.git")?.exports;
             const git = gitExtension?.getAPI(1);
@@ -71,7 +71,7 @@ async function generateCommitMessage(diff: string): Promise<string> {
     const { GoogleGenerativeAI } = await import("@google/generative-ai");
     const genAI = new GoogleGenerativeAI(apiKey);
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
