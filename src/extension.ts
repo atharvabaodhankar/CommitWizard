@@ -74,7 +74,7 @@ async function generateCommitMessage(diff: string): Promise<string> {
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
-    
+
     return text.trim() || "Update files";
   } catch (error) {
     console.error("Error generating commit message:", error);
