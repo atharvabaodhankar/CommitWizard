@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import { exec } from "child_process";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export function activate(context: vscode.ExtensionContext) {
   let disposable = vscode.commands.registerCommand(
@@ -65,17 +64,19 @@ async function getGitDiff(folderPath: string): Promise<string> {
 
 async function generateCommitMessage(diff: string): Promise<string> {
   const apiKey = "AIzaSyB9u03cFZ-uoqaWJsSI5TDG8O0J89mkC94";
-  const genAI = new GoogleGenerativeAI(apiKey);
 
   const prompt = `Based on these git changes, write a single line commit message using conventional commits format (like "feat: add new feature" or "fix: resolve bug"). Be concise:\n\n${diff}`;
 
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
-    return text.trim() || "Update files";
+    const { GoogleGenAI } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey });
+    
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+    });
+    
+    return response.text?.trim() || "Update files";
   } catch (error) {
     console.error("Error generating commit message:", error);
     throw error;
