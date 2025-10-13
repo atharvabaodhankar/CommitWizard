@@ -39,6 +39,6 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@google/genai": "^1.22.0"
+    "@google/generative-ai": "^0.24.1"
   }
 }
