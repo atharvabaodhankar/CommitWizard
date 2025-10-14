@@ -16,8 +16,23 @@
       {
         "command": "aiCommit.generate",
         "title": "Generate AI Commit Message"
+      },
+      {
+        "command": "aiCommit.setApiKey",
+        "title": "Set Gemini API Key"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "AI Commit Generator",
+      "properties": {
+        "aiCommit.geminiApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Your Gemini API key for generating commit messages",
+          "scope": "application"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

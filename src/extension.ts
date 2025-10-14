@@ -2,7 +2,8 @@ import * as vscode from "vscode";
 import { exec } from "child_process";
 
 export function activate(context: vscode.ExtensionContext) {
-  let disposable = vscode.commands.registerCommand(
+  // Command to generate commit message
+  let generateDisposable = vscode.commands.registerCommand(
     "aiCommit.generate",
     async () => {
       const workspaceFolders = vscode.workspace.workspaceFolders;
@@ -21,17 +22,14 @@ export function activate(context: vscode.ExtensionContext) {
         },
         async () => {
           try {
-       
             const diff = await getGitDiff(folderPath);
             if (!diff) {
               vscode.window.showErrorMessage("No staged changes found!");
               return;
             }
 
-        
             const commitMessage = await generateCommitMessage(diff);
 
-          
             const gitExtension =
               vscode.extensions.getExtension("vscode.git")?.exports;
             const git = gitExtension?.getAPI(1);
@@ -50,7 +48,30 @@ export function activate(context: vscode.ExtensionContext) {
     }
   );
 
-  context.subscriptions.push(disposable);
+  // Command to set/update API key
+  let setKeyDisposable = vscode.commands.registerCommand(
+    "aiCommit.setApiKey",
+    async () => {
+      const apiKey = await vscode.window.showInputBox({
+        prompt: "Enter your Gemini API Key",
+        placeHolder: "AIzaSy...",
+        password: true,
+        ignoreFocusOut: true,
+      });
+
+      if (apiKey) {
+        const config = vscode.workspace.getConfiguration("aiCommit");
+        await config.update(
+          "geminiApiKey",
+          apiKey,
+          vscode.ConfigurationTarget.Global
+        );
+        vscode.window.showInformationMessage("✅ API key saved successfully!");
+      }
+    }
+  );
+
+  context.subscriptions.push(generateDisposable, setKeyDisposable);
 }
 
 async function getGitDiff(folderPath: string): Promise<string> {
@@ -62,8 +83,45 @@ async function getGitDiff(folderPath: string): Promise<string> {
   });
 }
 
+async function getApiKey(): Promise<string> {
+  // First check if API key is stored in settings
+  const config = vscode.workspace.getConfiguration("aiCommit");
+  let apiKey = config.get<string>("geminiApiKey");
+
+  if (!apiKey) {
+    // Prompt user for API key
+    apiKey = await vscode.window.showInputBox({
+      prompt: "Enter your Gemini API Key",
+      placeHolder: "AIzaSy...",
+      password: true,
+      ignoreFocusOut: true,
+    });
+
+    if (!apiKey) {
+      throw new Error("API key is required");
+    }
+
+    // Ask if user wants to save the key
+    const saveKey = await vscode.window.showQuickPick(["Yes", "No"], {
+      placeHolder: "Save API key for future use?",
+      ignoreFocusOut: true,
+    });
+
+    if (saveKey === "Yes") {
+      await config.update(
+        "geminiApiKey",
+        apiKey,
+        vscode.ConfigurationTarget.Global
+      );
+      vscode.window.showInformationMessage("API key saved to settings");
+    }
+  }
+
+  return apiKey;
+}
+
 async function generateCommitMessage(diff: string): Promise<string> {
-  const apiKey = "AIzaSyB9u03cFZ-uoqaWJsSI5TDG8O0J89mkC94";
+  const apiKey = await getApiKey();
 
   const prompt = `Based on these git changes, write a single line commit message using conventional commits format (like "feat: add new feature" or "fix: resolve bug"). Be concise:\n\n${diff}`;
 
@@ -73,7 +131,7 @@ async function generateCommitMessage(diff: string): Promise<string> {
 
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(prompt);
-    const response = await result.response;
+    const response = result.response;
     const text = response.text();
 
     return text.trim() || "Update files";
