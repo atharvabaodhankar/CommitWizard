@@ -1,14 +1,37 @@
 {
-  "name": "ai-commit-generator",
-  "displayName": "ai-commit-generator",
-  "description": "VS Code extension that generates commit messages using AI",
-  "version": "0.0.1",
+  "name": "gencommit",
+  "displayName": "GenCommit",
+  "description": "Generate intelligent commit messages using Google Gemini AI - Smart, fast, and follows conventional commit standards",
+  "version": "1.0.1",
+  "publisher": "atharva-baodhankar",
   "engines": {
     "vscode": "^1.104.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "Machine Learning",
+    "SCM Providers"
   ],
+  "keywords": [
+    "git",
+    "commit",
+    "ai",
+    "gemini",
+    "automation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atharvabaodhankar/GenCommit"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Atharva Baodhankar",
+    "url": "https://github.com/atharvabaodhankar"
+  },
+  "bugs": {
+    "url": "https://github.com/atharvabaodhankar/GenCommit/issues"
+  },
+  "homepage": "https://github.com/atharvabaodhankar/GenCommit#readme",
   "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
