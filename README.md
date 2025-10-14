@@ -1,4 +1,4 @@
-# GenCommit
+# CommitWizard
 
 Generate intelligent commit messages using Google Gemini AI directly in VS Code!
 

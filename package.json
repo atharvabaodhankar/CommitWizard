@@ -1,6 +1,6 @@
 {
-  "name": "gencommit",
-  "displayName": "GenCommit",
+  "name": "commitwizard",
+  "displayName": "CommitWizard",
   "description": "Generate intelligent commit messages using Google Gemini AI - Smart, fast, and follows conventional commit standards",
   "version": "1.0.1",
   "publisher": "atharva-baodhankar",
@@ -12,6 +12,7 @@
     "Machine Learning",
     "SCM Providers"
   ],
+  "icon": "images/icon.png",
   "keywords": [
     "git",
     "commit",
@@ -21,7 +22,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/atharvabaodhankar/GenCommit"
+    "url": "https://github.com/atharvabaodhankar/CommitWizard"
   },
   "license": "MIT",
   "author": {
@@ -29,9 +30,9 @@
     "url": "https://github.com/atharvabaodhankar"
   },
   "bugs": {
-    "url": "https://github.com/atharvabaodhankar/GenCommit/issues"
+    "url": "https://github.com/atharvabaodhankar/CommitWizard/issues"
   },
-  "homepage": "https://github.com/atharvabaodhankar/GenCommit#readme",
+  "homepage": "https://github.com/atharvabaodhankar/CommitWizard#readme",
   "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
