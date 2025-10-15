@@ -2,7 +2,7 @@
   "name": "commitwizard",
   "displayName": "CommitWizard",
   "description": "Generate intelligent commit messages using Google Gemini AI - Smart, fast, and follows conventional commit standards",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "publisher": "atharva-baodhankar",
   "engines": {
     "vscode": "^1.104.0"
