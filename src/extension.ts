@@ -22,10 +22,33 @@ export function activate(context: vscode.ExtensionContext) {
         },
         async () => {
           try {
-            const diff = await getGitDiff(folderPath);
+            let diff = await getGitDiff(folderPath);
+            
+            // If no staged changes, check for unstaged changes
             if (!diff) {
-              vscode.window.showErrorMessage("No staged changes found!");
-              return;
+              const unstagedChanges = await getUnstagedChanges(folderPath);
+              
+              if (!unstagedChanges) {
+                vscode.window.showErrorMessage("No changes found to commit!");
+                return;
+              }
+              
+              // Ask user if they want to stage all changes
+              const stageChoice = await vscode.window.showQuickPick(
+                ["Stage all changes", "Cancel"], 
+                {
+                  placeHolder: "No staged changes found. Would you like to stage all changes?",
+                  ignoreFocusOut: true
+                }
+              );
+              
+              if (stageChoice === "Stage all changes") {
+                await stageAllChanges(folderPath);
+                diff = await getGitDiff(folderPath);
+                vscode.window.showInformationMessage("✅ All changes staged!");
+              } else {
+                return;
+              }
             }
 
             const commitMessage = await generateCommitMessage(diff);
@@ -79,6 +102,24 @@ async function getGitDiff(folderPath: string): Promise<string> {
     exec("git diff --staged", { cwd: folderPath }, (err, stdout) => {
       if (err) reject(err);
       else resolve(stdout.trim());
+    });
+  });
+}
+
+async function getUnstagedChanges(folderPath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    exec("git diff", { cwd: folderPath }, (err, stdout) => {
+      if (err) reject(err);
+      else resolve(stdout.trim());
+    });
+  });
+}
+
+async function stageAllChanges(folderPath: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    exec("git add .", { cwd: folderPath }, (err) => {
+      if (err) reject(err);
+      else resolve();
     });
   });
 }
