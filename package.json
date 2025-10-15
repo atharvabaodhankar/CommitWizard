@@ -2,7 +2,7 @@
   "name": "commitwizard",
   "displayName": "CommitWizard",
   "description": "Generate intelligent commit messages using Google Gemini AI - Smart, fast, and follows conventional commit standards",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "atharva-baodhankar",
   "engines": {
     "vscode": "^1.104.0"
@@ -39,7 +39,8 @@
     "commands": [
       {
         "command": "aiCommit.generate",
-        "title": "Generate AI Commit Message"
+        "title": "Generate AI Commit Message",
+        "icon": "$(sparkle)"
       },
       {
         "command": "aiCommit.setApiKey",
@@ -56,6 +57,15 @@
           "scope": "application"
         }
       }
+    },
+    "menus": {
+      "scm/title": [
+        {
+          "command": "aiCommit.generate",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ]
     }
   },
   "scripts": {
