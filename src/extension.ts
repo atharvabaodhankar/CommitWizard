@@ -23,25 +23,26 @@ export function activate(context: vscode.ExtensionContext) {
         async () => {
           try {
             let diff = await getGitDiff(folderPath);
-            
+
             // If no staged changes, check for unstaged changes
             if (!diff) {
               const unstagedChanges = await getUnstagedChanges(folderPath);
-              
+
               if (!unstagedChanges) {
                 vscode.window.showErrorMessage("No changes found to commit!");
                 return;
               }
-              
+
               // Ask user if they want to stage all changes
               const stageChoice = await vscode.window.showQuickPick(
-                ["Stage all changes", "Cancel"], 
+                ["Stage all changes", "Cancel"],
                 {
-                  placeHolder: "No staged changes found. Would you like to stage all changes?",
-                  ignoreFocusOut: true
+                  placeHolder:
+                    "No staged changes found. Would you like to stage all changes?",
+                  ignoreFocusOut: true,
                 }
               );
-              
+
               if (stageChoice === "Stage all changes") {
                 await stageAllChanges(folderPath);
                 diff = await getGitDiff(folderPath);

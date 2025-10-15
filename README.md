@@ -12,6 +12,8 @@ Generate intelligent commit messages using Google Gemini AI directly in VS Code!
 
 ## Usage
 
+![CommitWizard Tutorial](assets/tutorial.gif)
+
 1. **Setup API Key** (First time only):
    - Get your Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
    - Run command: `Set Gemini API Key`
